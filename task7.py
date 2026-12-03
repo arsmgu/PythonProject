@@ -1,13 +1,14 @@
 import pandas as pd
 
-ds = pd.read_csv("anime-dataset-2023.csv")
+ds = pd.read_csv('anime-dataset-2023.csv')
 
-ds['Score'] = pd.to_numeric(ds['Score'], errors='coerce')
-ds = ds.dropna(subset=['Score'])
+clean_ds = ds.copy()
+clean_ds = clean_ds[(ds['Score'] != 'UNKNOWN') & (clean_ds['Genres'] != 'UNKNOWN')]
 
-ds = ds[ds['Genres'] != 'UKNOWN']
-ds['Genres'] = ds['Genres'].str.split(', ')
+clean_ds['Score'] = clean_ds['Score'].astype(float)
+clean_ds['Genres'] = clean_ds['Genres'].str.split(', ')
 
-result = ds.explode('Genres').groupby('Genres')['Score'].mean().sort_values(ascending=False)
-
-print(result.round(4))
+clean_ds = clean_ds.explode('Genres')
+grouped = clean_ds.groupby('Genres')['Score']
+grouped = grouped.mean().sort_values(ascending=False)
+print(grouped.round(3))
